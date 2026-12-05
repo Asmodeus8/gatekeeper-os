@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: make -C test/unit test
+      - name: Build the kernel driver against the runner's kernel
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q linux-headers-$(uname -r)
+          make -C src/wiegand-rx W=1
+      - name: Build accessd against libgpiod 2
+        run: |
+          docker run --rm -v "$PWD:/p" -w /p/src/accessd debian:trixie bash -c \
+            "apt-get update -qq && apt-get install -y -qq gcc make libgpiod-dev >/dev/null && make"
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [qemu, rpi4]
+    env:
+      BR2_DL_DIR: ${{ github.workspace }}/build/dl
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: Host packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential bc cpio file rsync unzip wget libncurses-dev qemu-system-arm python3-pexpect python3-pytest
+      - uses: actions/cache@v4
+        with:
+          path: |
+            build/dl
+            ~/.buildroot-ccache
+          key: br-${{ matrix.board }}-${{ hashFiles(format('configs/gatekeeper_{0}_defconfig', matrix.board)) }}-${{ github.sha }}
+          restore-keys: |
+            br-${{ matrix.board }}-${{ hashFiles(format('configs/gatekeeper_{0}_defconfig', matrix.board)) }}-
+            br-${{ matrix.board }}-
+      - name: Build
+        run: GATEKEEPER_VERSION=$(git rev-parse --short HEAD) scripts/build.sh ${{ matrix.board }}
+      - name: System tests in QEMU
+        if: matrix.board == 'qemu'
+        run: python3 -m pytest -v test/qemu
+      - name: Compress the image
+        if: always()
+        run: |
+          ls -la output/${{ matrix.board }}/images || true
+          if [ -f output/rpi4/images/sdcard.img ]; then xz -T0 -k output/rpi4/images/sdcard.img; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gatekeeper-${{ matrix.board }}
+          path: |
+            output/${{ matrix.board }}/images/*.raucb
+            output/${{ matrix.board }}/images/sdcard.img.xz
+            build/qemu-logs/
+          if-no-files-found: ignore

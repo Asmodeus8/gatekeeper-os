@@ -1,0 +1,28 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			gpio-sim {
+				compatible = "gpio-simulator";
+
+				sim_bank: bank0 {
+					gpio-controller;
+					#gpio-cells = <2>;
+					ngpios = <4>;
+					gpio-sim,label = "gatekeeper-sim";
+					gpio-line-names = "wiegand-d0", "wiegand-d1", "door-strike", "door-contact";
+				};
+			};
+
+			wiegand-reader {
+				compatible = "gatekeeper,wiegand-reader";
+				data0-gpios = <&sim_bank 0 0>;
+				data1-gpios = <&sim_bank 1 0>;
+				frame-timeout-ms = <200>;
+			};
+		};
+	};
+};

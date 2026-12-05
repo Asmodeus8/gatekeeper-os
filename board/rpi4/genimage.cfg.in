@@ -1,0 +1,41 @@
+image boot.vfat {
+	vfat {
+		label = "BOOT"
+		files = {
+#BOOT_FILES#
+		}
+	}
+	size = 64M
+}
+
+image data.ext4 {
+	ext4 {
+		label = "data"
+	}
+	size = 128M
+}
+
+image sdcard.img {
+	hdimage {
+		disk-signature = 0x6a7e0001
+	}
+	partition boot {
+		partition-type = 0xC
+		bootable = "true"
+		image = "boot.vfat"
+	}
+	partition rootfs-a {
+		partition-type = 0x83
+		image = "rootfs.ext4"
+		size = 256M
+	}
+	partition rootfs-b {
+		partition-type = 0x83
+		image = "rootfs.ext4"
+		size = 256M
+	}
+	partition data {
+		partition-type = 0x83
+		image = "data.ext4"
+	}
+}

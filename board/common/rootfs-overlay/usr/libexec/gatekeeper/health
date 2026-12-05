@@ -1,0 +1,21 @@
+#!/bin/sh
+
+fail() {
+    echo "gatekeeper: unhealthy: $1, rebooting"
+    sleep 3
+    systemctl reboot
+    exit 1
+}
+
+[ -e /etc/gatekeeper/force-unhealthy ] && fail "fault injected"
+
+i=0
+while [ $i -lt 30 ]; do
+    if mountpoint -q /data && [ -c /dev/wiegand0 ] && systemctl -q is-active accessd; then
+        rauc status mark-good booted && echo "gatekeeper: slot $(sed -n 's/.*rauc.slot=\([AB]\).*/\1/p' /proc/cmdline) healthy, marked good"
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 2
+done
+fail "door controller did not come up"

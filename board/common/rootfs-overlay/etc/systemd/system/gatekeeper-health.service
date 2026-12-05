@@ -1,0 +1,12 @@
+[Unit]
+Description=Mark the running slot good once the door controller is healthy
+After=accessd.service rauc.service
+RequiresMountsFor=/data /uboot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/gatekeeper/health
+
+[Install]
+WantedBy=multi-user.target

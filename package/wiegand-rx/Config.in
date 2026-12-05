@@ -1,0 +1,5 @@
+config BR2_PACKAGE_WIEGAND_RX
+	bool "wiegand-rx"
+	depends on BR2_LINUX_KERNEL
+	help
+	  GPIO Wiegand card reader receiver kernel driver.

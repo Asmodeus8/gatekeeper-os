@@ -1,0 +1,14 @@
+[Unit]
+Description=Door access daemon
+RequiresMountsFor=/data
+After=systemd-udev-settle.service systemd-tmpfiles-setup.service
+
+[Service]
+Type=notify
+ExecStart=/usr/sbin/accessd
+Restart=always
+RestartSec=2
+WatchdogSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+#!/bin/sh
+set -e
+
+chip=""
+for d in /sys/devices/platform/*gpio-sim*/gpiochip*; do
+    [ -d "$d/sim_gpio0" ] && chip="$d"
+done
+[ -n "$chip" ] || { echo "wiegand-sim: no gpio-sim chip" >&2; exit 1; }
+
+pull() { echo "$2" > "$chip/sim_gpio$1/pull"; }
+
+case "$1" in
+    idle)
+        pull 0 pull-up
+        pull 1 pull-up
+        ;;
+    send)
+        bits="$2"
+        while [ -n "$bits" ]; do
+            rest="${bits#?}"
+            bit="${bits%"$rest"}"
+            bits="$rest"
+            pull "$bit" pull-down
+            pull "$bit" pull-up
+        done
+        ;;
+    door)
+        if [ "$2" = open ]; then pull 3 pull-up; else pull 3 pull-down; fi
+        ;;
+    strike)
+        cat "$chip/sim_gpio2/value"
+        ;;
+    *)
+        echo "usage: wiegand-sim idle | send <bits> | door open|closed | strike" >&2
+        exit 2
+        ;;
+esac

@@ -1,0 +1,31 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2711";
+
+	fragment@0 {
+		target = <&gpio>;
+		__overlay__ {
+			wiegand_pins: wiegand-pins {
+				brcm,pins = <5 6>;
+				brcm,function = <0>;
+				brcm,pull = <2>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			wiegand-reader {
+				compatible = "gatekeeper,wiegand-reader";
+				pinctrl-names = "default";
+				pinctrl-0 = <&wiegand_pins>;
+				data0-gpios = <&gpio 5 0>;
+				data1-gpios = <&gpio 6 0>;
+				frame-timeout-ms = <25>;
+			};
+		};
+	};
+};
