@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="520" fill="#0f1317"/>
+  <style>
+    .box { fill: #161c22; stroke: #2c3640; stroke-width: 1.2; }
+    .pi { fill: #261318; stroke: #8a3247; }
+    .t { fill: #e9edf1; }
+    .s { fill: #8e9aa6; font-size: 11.5px; }
+    .pin { fill: #f1d3da; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+    .w { stroke-width: 2; fill: none; }
+    .data { stroke: #5fb3ff; }
+    .ctl { stroke: #f2b84b; }
+    .pwr { stroke: #f2554a; }
+    .sense { stroke: #6fdc8c; }
+  </style>
+
+  <text x="40" y="38" class="t" font-size="18" font-weight="600">Gatekeeper · door wiring</text>
+  <text x="40" y="58" class="s">Raspberry Pi 4 with a Wiegand card reader, an electric strike and a door contact</text>
+
+  <rect x="40" y="100" width="200" height="140" rx="10" class="box"/>
+  <text x="56" y="126" class="t" font-weight="600">Wiegand reader</text>
+  <text x="56" y="144" class="s">125 kHz / 13.56 MHz, 12 V</text>
+  <text x="56" y="172" class="pin">D0  green</text>
+  <text x="56" y="194" class="pin">D1  white</text>
+  <text x="56" y="216" class="pin">+12 V  GND</text>
+
+  <rect x="290" y="128" width="150" height="76" rx="9" class="box"/>
+  <text x="304" y="152" class="t">Level shifter</text>
+  <text x="304" y="170" class="s">BSS138, 5 V ↔ 3.3 V</text>
+  <text x="304" y="188" class="s">or 10k / 20k divider</text>
+  <path class="w data" d="M240 168 H290"/>
+  <path class="w data" d="M240 190 H290"/>
+
+  <rect x="500" y="90" width="210" height="330" rx="12" class="box pi"/>
+  <text x="518" y="118" class="t" font-weight="600">Raspberry Pi 4 / CM4</text>
+  <text x="518" y="136" class="s">Gatekeeper OS · A/B slots</text>
+  <text x="518" y="172" class="pin">GPIO5   D0</text>
+  <text x="518" y="194" class="pin">GPIO6   D1</text>
+  <text x="518" y="262" class="pin">GPIO17  strike</text>
+  <text x="518" y="318" class="pin">GPIO27  contact</text>
+  <text x="518" y="372" class="pin">5V      GND</text>
+  <text x="518" y="400" class="s">serial console on GPIO14/15</text>
+  <path class="w data" d="M440 168 H500"/>
+  <path class="w data" d="M440 190 H500"/>
+
+  <rect x="760" y="220" width="170" height="86" rx="10" class="box"/>
+  <text x="776" y="244" class="t" font-weight="600">Relay module</text>
+  <text x="776" y="262" class="s">opto-isolated, 1 channel</text>
+  <text x="776" y="282" class="s">switches 12 V to strike</text>
+  <path class="w ctl" d="M710 258 H760"/>
+
+  <rect x="760" y="340" width="170" height="70" rx="10" class="box"/>
+  <text x="776" y="364" class="t" font-weight="600">Electric strike</text>
+  <text x="776" y="382" class="s">12 V, fail-secure</text>
+  <path class="w pwr" d="M845 306 V340"/>
+
+  <rect x="290" y="290" width="150" height="56" rx="9" class="box"/>
+  <text x="304" y="314" class="t">Door contact</text>
+  <text x="304" y="332" class="s">reed switch to GND</text>
+  <path class="w sense" d="M440 314 H500"/>
+
+  <rect x="40" y="380" width="200" height="66" rx="10" class="box"/>
+  <text x="56" y="404" class="t" font-weight="600">12 V supply</text>
+  <text x="56" y="422" class="s">reader, strike, 5 V buck for the Pi</text>
+  <path class="w pwr" d="M140 380 V240"/>
+  <path class="w pwr" d="M240 430 H470 V368 H500"/>
+  <path class="w pwr" d="M240 446 H900 V410"/>
+
+  <path class="w data" d="M60 492 h28"/><text x="96" y="496" class="s">Wiegand data</text>
+  <path class="w ctl" d="M200 492 h28"/><text x="236" y="496" class="s">strike control</text>
+  <path class="w sense" d="M350 492 h28"/><text x="386" y="496" class="s">door contact</text>
+  <path class="w pwr" d="M490 492 h28"/><text x="526" y="496" class="s">power</text>
+</svg>
