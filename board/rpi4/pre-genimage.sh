@@ -12,5 +12,4 @@ for i in "${BINARIES_DIR}"/*.dtb "${BINARIES_DIR}"/rpi-firmware/* "${BINARIES_DI
 done
 BOOT_FILES=$(printf '\t\t\t"%s",\n' "${FILES[@]}")
 CFG="$(cat "${EXT}/board/rpi4/genimage.cfg.in")"
-printf '%s
-' "${CFG/\#BOOT_FILES\#/${BOOT_FILES%,}}" > "${BINARIES_DIR}/genimage.cfg"
+printf '%s\n' "${CFG/\#BOOT_FILES\#/${BOOT_FILES%,}}" > "${BINARIES_DIR}/genimage.cfg"
