@@ -1,7 +1,8 @@
 [Unit]
 Description=Door access daemon
 RequiresMountsFor=/data
-After=systemd-udev-settle.service systemd-tmpfiles-setup.service
+Wants=dev-wiegand0.device
+After=dev-wiegand0.device systemd-tmpfiles-setup.service
 
 [Service]
 Type=notify

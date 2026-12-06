@@ -41,7 +41,7 @@ class Vm:
                 break
         self.p.sendline("root")
         self.p.expect(r"# ")
-        self.p.sendline(f"stty -echo; export PS1='{PROMPT}'")
+        self.p.sendline(f"stty -echo; export SYSTEMD_PAGER=cat SYSTEMD_COLORS=0 PS1='{PROMPT}'")
         self.p.expect(PROMPT)
 
     def run(self, cmd, timeout=120, check=True):

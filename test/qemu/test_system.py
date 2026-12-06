@@ -6,9 +6,10 @@ ADA = (44, 31008)
 
 
 def read_frame(vm, bits):
-    vm.run("rm -f /tmp/frame; (timeout 10 head -n 1 /dev/wiegand0 > /tmp/frame &); sleep 0.5")
+    vm.run("rm -f /tmp/frame; (head -n 1 /dev/wiegand0 > /tmp/frame & echo $! > /tmp/reader); sleep 0.5")
     vm.run(f"wiegand-sim send {bits}")
-    return vm.run("for i in $(seq 20); do [ -s /tmp/frame ] && break; sleep 0.1; done; cat /tmp/frame")
+    vm.run("for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -s /tmp/frame ] && break; sleep 0.1; done; kill $(cat /tmp/reader) 2>/dev/null; true")
+    return vm.run("cat /tmp/frame")
 
 
 def stats(vm):
@@ -45,7 +46,6 @@ def test_driver_binds_from_the_device_tree(vm):
 def test_frames_of_each_format_reach_userspace(vm):
     vm.run("systemctl stop accessd")
     vm.run("wiegand-sim idle; sleep 0.5")
-    read_frame(vm, h10301(*ADA))
     before = stats(vm)
     assert read_frame(vm, h10301(*ADA)) == "26 44 31008"
     assert read_frame(vm, h10306(4321, 60000)) == "34 4321 60000"

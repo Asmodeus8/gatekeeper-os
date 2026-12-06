@@ -1,0 +1,1 @@
+KERNEL=="wiegand[0-9]*", SUBSYSTEM=="misc", TAG+="systemd"
